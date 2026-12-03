@@ -6,3 +6,6 @@ __pycache__/
 out/
 inbox/
 data/manual/
+tgbridge/.env
+tgbridge/state.json
+tgbridge/state.tmp
