@@ -41,7 +41,7 @@ Per GitHub repo extract: purpose (1 line), install command(s), config/env vars, 
 ## 3. Synthesis (4 blocks)
 Cross-check video claims against linked sources. Mark conflicts `⚠ video says X, README says Y`. Mark unverified claims `(unverified)`.
 
-```markdown
+~~~markdown
 # <title> — <channel> (<date>, <duration>)
 url: <watch url> · analysed: <YYYY-MM-DD>
 
@@ -66,7 +66,7 @@ Prompts / config worth keeping (short, verbatim only where needed):
 - Fit with our projects (news ingest, scenario sim, script writing, tgbridge, automation): what to adopt, where, expected gain.
 - Risks / costs / licence limits.
 - Verdict: ADOPT / TRY / SKIP, one line why.
-```
+~~~
 Target size: ≤ 900 words per note.
 
 ## 4. Persist / convert
