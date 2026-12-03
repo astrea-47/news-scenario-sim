@@ -1,0 +1,34 @@
+# Statistical sources. method: api (implemented) | sdmx (generic SDMX CSV) |
+# csv (manual export into data/manual/) | todo (API exists, fetcher not built yet)
+# Spec format for `python -m ingest corr`: see ingest/data.py docstring.
+
+sources:
+  - {name: FRED, site: fred.stlouisfed.org, method: api, spec: "fred:FEDFUNDS", key: FRED_API_KEY}
+  - {name: World Bank, site: data.worldbank.org, method: api, spec: "worldbank:USA/NY.GDP.MKTP.KD.ZG"}
+  - {name: IMF, site: data.imf.org, method: sdmx, note: "SDMX 3 at api.imf.org; dataflow keys vary per dataset"}
+  - {name: OECD, site: data-explorer.oecd.org, method: sdmx, note: "Data Explorer > Developer API > copy SDMX URL into spec sdmx:<url>"}
+  - {name: Our World in Data, site: ourworldindata.org, method: api, spec: "owid:inflation-of-consumer-prices/United States"}
+  - {name: Eurostat, site: ec.europa.eu/eurostat, method: sdmx, spec: "sdmx:https://ec.europa.eu/eurostat/api/dissemination/sdmx/2.1/data/prc_hicp_manr/M.RCH_A.CP00.EA?format=SDMX-CSV"}
+  - {name: BLS, site: bls.gov, method: api, spec: "bls:CUUR0000SA0", key: BLS_API_KEY}
+  - {name: BEA, site: bea.gov, method: todo, key: BEA_API_KEY, note: "NIPA tables via apps.bea.gov/api; FRED mirrors most GDP series"}
+  - {name: Census, site: data.census.gov, method: todo, key: CENSUS_API_KEY}
+  - {name: EIA, site: eia.gov, method: api, spec: "eia:PET.RWTC.D", key: EIA_API_KEY}
+  - {name: UNdata, site: data.un.org, method: csv}
+  - {name: UNCTAD, site: unctadstat.unctad.org, method: csv}
+  - {name: BIS, site: data.bis.org, method: sdmx, note: "stats.bis.org/api/v2 SDMX; copy URL from data.bis.org"}
+  - {name: ECB, site: data.ecb.europa.eu, method: sdmx, spec: "sdmx:https://data-api.ecb.europa.eu/service/data/EXR/M.USD.EUR.SP00.A"}
+  - {name: Trading Economics, site: tradingeconomics.com, method: csv, note: "API is paid; no scraping. Manual export or licensed key"}
+  - {name: Macrotrends, site: macrotrends.net, method: csv, note: "No API; ToS forbids scraping. Manual download only"}
+  - {name: Gapminder, site: gapminder.org/data, method: csv, note: "open-numbers GitHub CSVs"}
+  - {name: WTO, site: stats.wto.org, method: todo, key: WTO_API_KEY}
+  - {name: IEA, site: iea.org/data-and-statistics, method: csv, note: "Mostly licensed; free tables manual export"}
+  - {name: FAOSTAT, site: fao.org/faostat, method: todo}
+  - {name: WHO GHO, site: who.int/data/gho, method: api, spec: "who:WHOSIS_000001/USA"}
+  - {name: Nasdaq Data Link, site: data.nasdaq.com, method: api, key: NASDAQ_API_KEY}
+
+correlation_rules:
+  - align date ranges and frequency before comparing
+  - default transform pct_change (diff for rates already in %)
+  - report n, period, Pearson r + p, Spearman rho + p, direction
+  - n < 24 or level series -> flagged weak/spurious
+  - correlation is not causation; never phrase as a trade call

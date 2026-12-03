@@ -1,0 +1,66 @@
+name: ingest
+
+on:
+  schedule:
+    - cron: "47 10 * * *"   # 10:47 UTC = 14:47 Baku = 05:47 New York
+  workflow_dispatch:
+    inputs:
+      doctor:
+        description: "Only check feeds (no collection)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CONTACT_EMAIL: ${{ secrets.CONTACT_EMAIL }}
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+      EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+      NASDAQ_API_KEY: ${{ secrets.NASDAQ_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+
+      - name: doctor
+        if: ${{ inputs.doctor }}
+        run: python -m ingest doctor | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: collect
+        if: ${{ !inputs.doctor }}
+        run: python -m ingest news | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.doctor }}
+        with:
+          name: news-${{ github.run_id }}
+          path: out/
+          retention-days: 14
+
+      - name: manual queue -> issue
+        if: ${{ !inputs.doctor }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m ingest queue-md > queue.md
+          n=$(python -c "import json;print(len(json.load(open('out/manual_queue.json'))['entries']))")
+          [ "$n" = "0" ] && { echo "queue empty"; exit 0; }
+          gh label create manual-queue --color FBCA04 --force >/dev/null
+          num=$(gh issue list --label manual-queue --state open --json number --jq '.[0].number')
+          if [ -z "$num" ]; then
+            gh issue create --title "Manual queue: PDF / mənbə lazımdır" --label manual-queue --body-file queue.md
+          else
+            gh issue edit "$num" --body-file queue.md
+            gh issue comment "$num" --body "Yeniləndi: $n qeyd. Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi

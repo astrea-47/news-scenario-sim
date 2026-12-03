@@ -1,0 +1,53 @@
+# News sources per category. URLs are verified by `python -m ingest doctor`
+# on the first Actions run; failing feeds land in the manual queue issue.
+# fetch_body: false  -> headline + RSS summary only (paywalled / heavy sites)
+# paid: true         -> body only via user-supplied PDF (no automated login scraping)
+# prio: 1 = high (shown first in manual queue), 2 = normal, 3 = low
+
+categories:
+  finance_markets:
+    feeds:
+      - {name: CNBC Finance, url: "https://www.cnbc.com/id/10000664/device/rss/rss.html", prio: 1}
+      - {name: CNBC Investing, url: "https://www.cnbc.com/id/15839069/device/rss/rss.html"}
+      - {name: MarketWatch Top, url: "https://feeds.content.dowjones.io/public/rss/mw_topstories", prio: 1}
+      - {name: Yahoo Finance, url: "https://finance.yahoo.com/news/rssindex"}
+      - {name: SEC Press, url: "https://www.sec.gov/news/pressreleases.rss", prio: 1}
+      - {name: WSJ Markets, url: "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain", fetch_body: false, paid: true, prio: 1}
+      - {name: FT Markets, url: "https://www.ft.com/markets?format=rss", fetch_body: false, paid: true, prio: 1}
+      - {name: r/finance, url: "https://www.reddit.com/r/finance/top/.rss?t=day", fetch_body: false, prio: 3}
+      - {name: r/investing, url: "https://www.reddit.com/r/investing/top/.rss?t=day", fetch_body: false, prio: 3}
+
+  macro_data:
+    feeds:
+      - {name: Federal Reserve, url: "https://www.federalreserve.gov/feeds/press_all.xml", prio: 1}
+      - {name: ECB Press, url: "https://www.ecb.europa.eu/rss/press.html", prio: 1}
+      - {name: BLS Latest, url: "https://www.bls.gov/feed/bls_latest.rss", prio: 1}
+      - {name: BEA News, url: "https://apps.bea.gov/rss/rss.xml", prio: 1}
+      - {name: IMF News, url: "https://www.imf.org/en/News/rss?language=eng"}
+      - {name: CNBC Economy, url: "https://www.cnbc.com/id/20910258/device/rss/rss.html"}
+      - {name: r/economics, url: "https://www.reddit.com/r/economics/top/.rss?t=day", fetch_body: false, prio: 3}
+
+  neuro_psych:
+    feeds:
+      - {name: ScienceDaily Neuro, url: "https://www.sciencedaily.com/rss/mind_brain/neuroscience.xml"}
+      - {name: ScienceDaily Psych, url: "https://www.sciencedaily.com/rss/mind_brain/psychology.xml"}
+      - {name: MedicalXpress Neuro, url: "https://medicalxpress.com/rss-feed/neuroscience-news/"}
+      - {name: PsyPost, url: "https://www.psypost.org/feed/"}
+      - {name: Nature Neuroscience, url: "https://www.nature.com/neuro.rss", fetch_body: false, paid: true}
+      - {name: r/neuroscience, url: "https://www.reddit.com/r/neuroscience/top/.rss?t=day", fetch_body: false, prio: 3}
+      - {name: r/psychology, url: "https://www.reddit.com/r/psychology/top/.rss?t=day", fetch_body: false, prio: 3}
+
+  tech_ai:
+    feeds:
+      - {name: arXiv cs.AI, url: "https://rss.arxiv.org/rss/cs.AI", fetch_body: false}
+      - {name: arXiv cs.LG, url: "https://rss.arxiv.org/rss/cs.LG", fetch_body: false}
+      - {name: Hacker News 200+, url: "https://hnrss.org/frontpage?points=200", fetch_body: false}
+      - {name: TechCrunch AI, url: "https://techcrunch.com/category/artificial-intelligence/feed/", prio: 1}
+      - {name: The Verge AI, url: "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"}
+      - {name: Ars Technica, url: "https://feeds.arstechnica.com/arstechnica/technology-lab"}
+      - {name: MIT Tech Review, url: "https://www.technologyreview.com/feed/"}
+      - {name: r/MachineLearning, url: "https://www.reddit.com/r/MachineLearning/top/.rss?t=day", fetch_body: false, prio: 3}
+
+# Future paid finance sources: add here with paid: true once subscribed.
+# Body comes only from your own exported PDFs (inbox/pdf/<id>.pdf) or an
+# officially licensed API. No headless login scraping (publisher ToS).
